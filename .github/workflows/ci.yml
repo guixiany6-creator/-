@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check committed whitespace
+        run: git diff-tree --check --root -r HEAD
+
+      - name: Check merge-conflict markers
+        shell: bash
+        run: |
+          if git grep -n -E '^(<<<<<<<|=======|>>>>>>>)' HEAD -- .; then
+            echo "Unresolved merge-conflict markers found."
+            exit 1
+          fi

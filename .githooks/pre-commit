@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+if ! git diff --cached --check; then
+  echo "Commit blocked: staged changes contain whitespace errors." >&2
+  exit 1
+fi
+
+if git grep --cached -n -E '^(<<<<<<<|=======|>>>>>>>)' -- .; then
+  echo "Commit blocked: staged files contain unresolved merge-conflict markers." >&2
+  exit 1
+fi
